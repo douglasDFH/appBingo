@@ -1,0 +1,69 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "▶ Iniciar Emulador Android",
+      "type": "shell",
+      "command": "C:\\Android\\emulator\\emulator.exe -avd Pixel7_BingoApp -gpu host",
+      "windows": {
+        "command": "C:\\Android\\emulator\\emulator.exe -avd Pixel7_BingoApp -gpu host"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "new",
+        "group": "bingo"
+      },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "▶ Iniciar Expo (Android)",
+      "type": "shell",
+      "command": "npx expo start --android",
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "ANDROID_HOME": "C:\\Android",
+          "JAVA_HOME": "C:\\Program Files\\Microsoft\\jdk-21.0.11.10-hotspot",
+          "PATH": "C:\\Android\\emulator;C:\\Android\\platform-tools;C:\\Android\\cmdline-tools\\latest\\bin;C:\\Program Files\\Microsoft\\jdk-21.0.11.10-hotspot\\bin;${env:PATH}"
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "new",
+        "group": "bingo"
+      },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "▶ Iniciar Flask (Backend)",
+      "type": "shell",
+      "command": "..\\bingo_app\\venv\\Scripts\\python.exe ..\\bingo_app\\run.py",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "new",
+        "group": "bingo"
+      },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "🚀 Lanzar Todo",
+      "type": "shell",
+      "command": "C:\\Users\\SAMSUNG\\Desktop\\recorte de bingo\\INICIAR_BINGO.bat",
+      "presentation": {
+        "reveal": "always",
+        "panel": "new"
+      },
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    }
+  ]
+}
