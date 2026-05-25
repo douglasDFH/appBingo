@@ -1,11 +1,14 @@
-import Constants from 'expo-constants';
+import * as Device from 'expo-device';
 
-// En emulador Android → 10.0.2.2 apunta al localhost de la PC
-// En celular físico → usa la IP WiFi real de la PC
-const isEmulator = Constants.isDevice === false;
-const PC_IP = '192.168.0.19';
-const HOST = isEmulator ? '10.0.2.2' : PC_IP;
-const BASE_URL = `http://${HOST}:5000/api`;
+// ⚠️ Actualizar esta URL cuando el servidor Flask esté hosteado en internet
+const PRODUCTION_URL = 'https://TU-SERVIDOR.onrender.com';
+
+const DEV_HOST = Device.isDevice ? '192.168.0.19' : '10.0.2.2';
+
+export const HOST = __DEV__ ? DEV_HOST : undefined;
+export const BASE_URL = __DEV__
+  ? `http://${DEV_HOST}:5000/api`
+  : `${PRODUCTION_URL}/api`;
 
 async function get(path: string) {
   const res = await fetch(`${BASE_URL}${path}`);

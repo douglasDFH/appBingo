@@ -3,7 +3,11 @@ import {
   View, Text, FlatList, TextInput, TouchableOpacity,
   StyleSheet, ActivityIndicator, RefreshControl,
 } from 'react-native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { api } from '../services/api';
+import type { RootStackParamList } from '../types/navigation';
+
+type CartonesScreenProps = NativeStackScreenProps<RootStackParamList, 'Cartones'>;
 
 const PURPLE = '#6C63FF';
 
@@ -20,20 +24,20 @@ const ESTADO_COLOR: Record<string, string> = {
   reservado:  '#F59E0B',
 };
 
-type Props = { navigation: any; route: any };
-
-export default function CartonesScreen({ navigation, route }: Props) {
+export default function CartonesScreen({ navigation, route }: CartonesScreenProps) {
   const [cartones, setCartones] = useState<any[]>([]);
   const [busqueda, setBusqueda] = useState('');
-  const [estado, setEstado] = useState(route.params?.estado || '');
+  const [estado, setEstado] = useState(route.params?.estado ?? '');
   const [page, setPage] = useState(1);
   const [totalPaginas, setTotalPaginas] = useState(1);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState('');
 
   const cargar = useCallback(async (p = 1, reset = false) => {
     try {
+      setError('');
       const data = await api.cartones({ estado, q: busqueda, page: p });
       setCartones(prev => {
         if (reset) return data.cartones;
@@ -44,6 +48,8 @@ export default function CartonesScreen({ navigation, route }: Props) {
       setTotalPaginas(data.total_paginas);
       setTotal(data.total);
       setPage(p);
+    } catch {
+      setError('No se pudo conectar al servidor.');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -54,7 +60,7 @@ export default function CartonesScreen({ navigation, route }: Props) {
     setLoading(true);
     setCartones([]);
     cargar(1, true);
-  }, [estado, busqueda]);
+  }, [cargar]);
 
   useEffect(() => {
     if (route.params?.estado) setEstado(route.params.estado);
@@ -101,6 +107,16 @@ export default function CartonesScreen({ navigation, route }: Props) {
       </View>
 
       <Text style={styles.totalText}>{total} cartones</Text>
+
+      {/* Error */}
+      {error ? (
+        <View style={styles.errorCard}>
+          <Text style={styles.errorText}>⚠️ {error}</Text>
+          <TouchableOpacity style={styles.retryBtn} onPress={() => { setLoading(true); cargar(1, true); }}>
+            <Text style={styles.retryText}>Reintentar</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
 
       {loading ? (
         <ActivityIndicator size="large" color={PURPLE} style={{ marginTop: 40 }} />
@@ -158,6 +174,10 @@ const styles = StyleSheet.create({
   filtroText: { fontSize: 12, fontWeight: '600', color: '#6B7280' },
   filtroTextActivo: { color: '#fff' },
   totalText: { fontSize: 12, color: '#9CA3AF', marginHorizontal: 16, marginBottom: 8 },
+  errorCard: { backgroundColor: '#FEF2F2', borderRadius: 12, padding: 16, marginHorizontal: 12, marginBottom: 8, alignItems: 'center', gap: 8 },
+  errorText: { color: '#DC2626', fontSize: 13, textAlign: 'center' },
+  retryBtn: { backgroundColor: '#EF4444', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20 },
+  retryText: { color: '#fff', fontWeight: '700', fontSize: 12 },
   lista: { paddingHorizontal: 12, paddingBottom: 32 },
   row: { gap: 10, marginBottom: 10 },
   card: { flex: 1, backgroundColor: '#fff', borderRadius: 14, padding: 14, gap: 6 },

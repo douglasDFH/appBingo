@@ -3,15 +3,14 @@ import {
   View, Text, ScrollView, TouchableOpacity, TextInput,
   StyleSheet, ActivityIndicator, Image, Alert, Modal,
 } from 'react-native';
-import Constants from 'expo-constants';
-import * as FileSystem from 'expo-file-system/legacy';
+import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import * as MediaLibrary from 'expo-media-library';
-import { api } from '../services/api';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { api, BASE_URL } from '../services/api';
+import type { RootStackParamList } from '../types/navigation';
 
-const isEmulator = Constants.isDevice === false;
-const PC_IP = '192.168.0.19';
-const HOST = isEmulator ? '10.0.2.2' : PC_IP;
+type CartonDetalleScreenProps = NativeStackScreenProps<RootStackParamList, 'CartonDetalle'>;
 
 const PURPLE = '#6C63FF';
 const ESTADO_COLOR: Record<string, string> = {
@@ -20,12 +19,11 @@ const ESTADO_COLOR: Record<string, string> = {
   reservado:  '#F59E0B',
 };
 
-type Props = { navigation: any; route: any };
-
-export default function CartonDetalleScreen({ navigation, route }: Props) {
+export default function CartonDetalleScreen({ navigation, route }: CartonDetalleScreenProps) {
   const { id } = route.params;
   const [carton, setCarton] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [imageError, setImageError] = useState(false);
   const [modalVender, setModalVender] = useState(false);
   const [modalReservar, setModalReservar] = useState(false);
   const [comprador, setComprador] = useState('');
@@ -75,10 +73,11 @@ export default function CartonDetalleScreen({ navigation, route }: Props) {
   const descargarImagen = async () => {
     try {
       const { status } = await MediaLibrary.requestPermissionsAsync();
-      const url = `http://${HOST}:5000/cartones/${id}/imagen`;
-      const destino = `${FileSystem.cacheDirectory}carton_${carton.numero}.jpg`;
+      const url = `${BASE_URL.replace('/api', '')}/cartones/${id}/imagen`;
 
-      const { uri } = await FileSystem.downloadAsync(url, destino);
+      const cacheDir = new Directory(Paths.cache);
+      const output = await File.downloadFileAsync(url, cacheDir);
+      const uri = output.uri;
 
       if (status === 'granted') {
         await MediaLibrary.saveToLibraryAsync(uri);
@@ -115,11 +114,19 @@ export default function CartonDetalleScreen({ navigation, route }: Props) {
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
       {/* Imagen del cartón */}
       <View style={styles.imagenContainer}>
-        <Image
-          source={{ uri: `http://${HOST}:5000/cartones/${id}/imagen` }}
-          style={styles.imagen}
-          resizeMode="contain"
-        />
+        {imageError ? (
+          <View style={styles.imagenPlaceholder}>
+            <Text style={styles.imagenPlaceholderIcon}>🎴</Text>
+            <Text style={styles.imagenPlaceholderText}>No se pudo cargar la imagen</Text>
+          </View>
+        ) : (
+          <Image
+            source={{ uri: `${BASE_URL.replace('/api', '')}/cartones/${id}/imagen` }}
+            style={styles.imagen}
+            resizeMode="contain"
+            onError={() => setImageError(true)}
+          />
+        )}
       </View>
 
       {/* Info principal */}
@@ -259,6 +266,9 @@ const styles = StyleSheet.create({
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   imagenContainer: { backgroundColor: '#fff', borderRadius: 16, overflow: 'hidden', height: 220 },
   imagen: { width: '100%', height: '100%' },
+  imagenPlaceholder: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
+  imagenPlaceholderIcon: { fontSize: 48 },
+  imagenPlaceholderText: { fontSize: 13, color: '#9CA3AF' },
   card: { backgroundColor: '#fff', borderRadius: 16, padding: 16, gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   numero: { fontSize: 22, fontWeight: '800', color: '#1E1B4B' },

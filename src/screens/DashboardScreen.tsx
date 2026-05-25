@@ -3,7 +3,11 @@ import {
   View, Text, ScrollView, TouchableOpacity,
   StyleSheet, RefreshControl, ActivityIndicator,
 } from 'react-native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { api } from '../services/api';
+import type { RootStackParamList } from '../types/navigation';
+
+type DashboardScreenProps = NativeStackScreenProps<RootStackParamList, 'Dashboard'>;
 
 const PURPLE = '#6C63FF';
 
@@ -16,9 +20,7 @@ type Stats = {
   ingresos: number;
 };
 
-type Props = { navigation: any };
-
-export default function DashboardScreen({ navigation }: Props) {
+export default function DashboardScreen({ navigation }: DashboardScreenProps) {
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -91,7 +93,7 @@ export default function DashboardScreen({ navigation }: Props) {
   );
 }
 
-function StatCard({ label, value, color, bg }: any) {
+function StatCard({ label, value, color, bg }: { label: string; value: string | number; color: string; bg: string }) {
   return (
     <View style={[styles.statCard, { backgroundColor: bg }]}>
       <Text style={[styles.statValor, { color }]}>{value}</Text>
@@ -100,7 +102,7 @@ function StatCard({ label, value, color, bg }: any) {
   );
 }
 
-function AccionBtn({ icon, label, color, onPress }: any) {
+function AccionBtn({ icon, label, color, onPress }: { icon: string; label: string; color: string; onPress: () => void }) {
   return (
     <TouchableOpacity style={[styles.accionBtn, { borderColor: color }]} onPress={onPress} activeOpacity={0.75}>
       <Text style={styles.accionIcon}>{icon}</Text>

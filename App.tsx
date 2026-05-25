@@ -5,8 +5,9 @@ import DashboardScreen from './src/screens/DashboardScreen';
 import CartonesScreen from './src/screens/CartonesScreen';
 import CartonDetalleScreen from './src/screens/CartonDetalleScreen';
 import SubirPDFScreen from './src/screens/SubirPDFScreen';
+import { RootStackParamList } from './src/types/navigation';
 
-const Stack = createNativeStackNavigator();
+const Stack = createNativeStackNavigator<RootStackParamList>();
 const PURPLE = '#6C63FF';
 
 export default function App() {

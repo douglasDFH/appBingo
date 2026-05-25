@@ -4,12 +4,11 @@ import {
   ActivityIndicator, ScrollView, Alert,
 } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
-import Constants from 'expo-constants';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { BASE_URL } from '../services/api';
+import type { RootStackParamList } from '../types/navigation';
 
-const isEmulator = Constants.isDevice === false;
-const PC_IP = '192.168.0.19';
-const HOST = isEmulator ? '10.0.2.2' : PC_IP;
-const BASE_URL = `http://${HOST}:5000/api`;
+type SubirPDFScreenProps = NativeStackScreenProps<RootStackParamList, 'SubirPDF'>;
 
 type Resultado = {
   ok: boolean;
@@ -19,9 +18,7 @@ type Resultado = {
   errores: number;
 };
 
-type Props = { navigation: any };
-
-export default function SubirPDFScreen({ navigation }: Props) {
+export default function SubirPDFScreen({ navigation }: SubirPDFScreenProps) {
   const [archivo, setArchivo] = useState<any>(null);
   const [subiendo, setSubiendo] = useState(false);
   const [resultado, setResultado] = useState<Resultado | null>(null);
@@ -150,7 +147,7 @@ export default function SubirPDFScreen({ navigation }: Props) {
   );
 }
 
-function StatItem({ label, value, color = '#1E1B4B' }: any) {
+function StatItem({ label, value, color = '#1E1B4B' }: { label: string; value: number; color?: string }) {
   return (
     <View style={styles.statItem}>
       <Text style={[styles.statValue, { color }]}>{value}</Text>
